@@ -52,6 +52,7 @@ footer { background:var(--ink); padding:22px 8vw; color:#778079; border-top:1px 
 .activity-section .heading-note { color:#8c968b; }
 .activity-layout { display:grid; grid-template-columns:.7fr 1.3fr; gap:7vw; align-items:center; }
 .activity-number { margin:0; color:var(--mint); font:500 clamp(5rem,11vw,10rem)/.8 'DM Mono',monospace; letter-spacing:-.1em; }
+.activity-number.activity-live { font-size:clamp(4rem,8vw,7rem); letter-spacing:-.08em; }
 .activity-number span { color:var(--coral); font-size:.42em; letter-spacing:0; }
 .activity-label { margin:18px 0 28px; font:14px 'DM Mono',monospace; color:var(--paper); }
 .activity-note { max-width:330px; color:#a2aaa1; line-height:1.55; }

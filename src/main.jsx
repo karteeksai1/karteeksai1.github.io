@@ -105,6 +105,11 @@ const projects = [
 
 const skills = ['Python', 'JavaScript', 'TypeScript', 'React', 'FastAPI', 'Node.js', 'RAG', 'LangGraph', 'LangChain', 'Pinecone', 'PostgreSQL', 'Redis']
 
+function githubChartUrl() {
+  const dayKey = new Date().toISOString().slice(0, 10)
+  return `https://ghchart.rshah.org/1d5b42/karteeksai1?day=${dayKey}&refresh=${Date.now()}`
+}
+
 function PixelMark() {
   return <span className="pixel-mark" aria-hidden="true"><i /><i /><i /><i /></span>
 }
@@ -187,6 +192,7 @@ function ProjectDetail({ project, onBack }) {
 function App() {
   const [selectedProjectId, setSelectedProjectId] = useState(() => new URLSearchParams(window.location.search).get('project'))
   const [clock, setClock] = useState('00:00:00')
+  const [contributionUrl, setContributionUrl] = useState(githubChartUrl)
   const previousScrollPosition = useRef(0)
   const restoreScrollOnReturn = useRef(false)
 
@@ -195,6 +201,11 @@ function App() {
     tick()
     const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setContributionUrl(githubChartUrl()), 60 * 60 * 1000)
+    return () => window.clearInterval(interval)
   }, [])
 
   useEffect(() => {
@@ -284,7 +295,7 @@ function App() {
 
         <section className="activity-section content-section">
           <div className="section-heading"><div><span className="section-index">02</span><h2>OPEN LOOP</h2></div><span className="heading-note">GITHUB ACTIVITY // LAST YEAR</span></div>
-          <div className="activity-layout"><div className="activity-copy"><p className="activity-number">542<span>+</span></p><p className="activity-label">contributions in the last year</p><p className="activity-note">Shipping, experimenting, benchmarking, and leaving a trail of the work behind.</p><a className="text-link" href="https://github.com/karteeksai1" target="_blank" rel="noreferrer">VIEW GITHUB PROFILE ↗</a></div><div className="activity-image"><img src={`https://ghchart.rshah.org/1d5b42/karteeksai1?v=${new Date().toISOString().slice(0, 10)}`} alt="Live GitHub contribution graph for Karteek Reddy" /><span>LIVE CONTRIBUTION GRAPH // AUTO-UPDATED FROM GITHUB</span></div></div>
+          <div className="activity-layout"><div className="activity-copy"><p className="activity-number activity-live">LIVE</p><p className="activity-label">contribution history // last year</p><p className="activity-note">Shipping, experimenting, benchmarking, and leaving a trail of the work behind.</p><a className="text-link" href="https://github.com/karteeksai1" target="_blank" rel="noreferrer">VIEW GITHUB PROFILE ↗</a></div><div className="activity-image"><img src={contributionUrl} alt="Live GitHub contribution graph for Karteek Reddy" /><span>LIVE CONTRIBUTION GRAPH // REFRESHES HOURLY, WITH DAILY GITHUB CHANGES</span></div></div>
         </section>
 
         <section id="about" className="about-section content-section section-grid">
