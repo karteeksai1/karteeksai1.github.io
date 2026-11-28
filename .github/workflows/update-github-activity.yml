@@ -1,0 +1,36 @@
+name: Update GitHub contribution count
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch contribution count
+        run: node scripts/update-github-activity.mjs
+
+      - name: Commit changed count
+        run: |
+          if git diff --quiet -- public/github-activity.json; then
+            echo "Contribution count has not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/github-activity.json
+          git commit -m "Update GitHub contribution count"
+          git push

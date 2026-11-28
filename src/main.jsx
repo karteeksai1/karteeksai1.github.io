@@ -107,7 +107,7 @@ const skills = ['Python', 'JavaScript', 'TypeScript', 'React', 'FastAPI', 'Node.
 
 function githubChartUrl() {
   const dayKey = new Date().toISOString().slice(0, 10)
-  return `https://ghchart.rshah.org/1d5b42/karteeksai1?day=${dayKey}&refresh=${Date.now()}`
+  return `https://ghchart.rshah.org/1d5b42/karteeksai1?day=${dayKey}`
 }
 
 function PixelMark() {
@@ -192,7 +192,8 @@ function ProjectDetail({ project, onBack }) {
 function App() {
   const [selectedProjectId, setSelectedProjectId] = useState(() => new URLSearchParams(window.location.search).get('project'))
   const [clock, setClock] = useState('00:00:00')
-  const [contributionUrl, setContributionUrl] = useState(githubChartUrl)
+  const [contributionCount, setContributionCount] = useState(null)
+  const contributionUrl = githubChartUrl()
   const previousScrollPosition = useRef(0)
   const restoreScrollOnReturn = useRef(false)
 
@@ -204,8 +205,12 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const interval = window.setInterval(() => setContributionUrl(githubChartUrl()), 60 * 60 * 1000)
-    return () => window.clearInterval(interval)
+    const dayKey = new Date().toISOString().slice(0, 10)
+    const activityUrl = `${import.meta.env.BASE_URL}github-activity.json?day=${dayKey}`
+    fetch(activityUrl, { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => data?.count !== null && data?.count !== undefined && setContributionCount(data.count))
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -295,7 +300,7 @@ function App() {
 
         <section className="activity-section content-section">
           <div className="section-heading"><div><span className="section-index">02</span><h2>OPEN LOOP</h2></div><span className="heading-note">GITHUB ACTIVITY // LAST YEAR</span></div>
-          <div className="activity-layout"><div className="activity-copy"><p className="activity-number activity-live">LIVE</p><p className="activity-label">contribution history // last year</p><p className="activity-note">Shipping, experimenting, benchmarking, and leaving a trail of the work behind.</p><a className="text-link" href="https://github.com/karteeksai1" target="_blank" rel="noreferrer">VIEW GITHUB PROFILE ↗</a></div><div className="activity-image"><img src={contributionUrl} alt="Live GitHub contribution graph for Karteek Reddy" /><span>LIVE CONTRIBUTION GRAPH // REFRESHES HOURLY, WITH DAILY GITHUB CHANGES</span></div></div>
+          <div className="activity-layout"><div className="activity-copy"><p className="activity-number">{contributionCount ?? '—'}{contributionCount !== null && <span>+</span>}</p><p className="activity-label">contributions in the last year</p><p className="activity-note">Shipping, experimenting, benchmarking, and leaving a trail of the work behind.</p><a className="text-link" href="https://github.com/karteeksai1" target="_blank" rel="noreferrer">VIEW GITHUB PROFILE ↗</a></div><div className="activity-image"><img src={contributionUrl} alt="Live GitHub contribution graph for Karteek Reddy" /><span>GITHUB CONTRIBUTION GRAPH // UPDATED DAILY</span></div></div>
         </section>
 
         <section id="about" className="about-section content-section section-grid">
